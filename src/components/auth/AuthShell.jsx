@@ -5,13 +5,12 @@ export default function AuthShell({ children }) {
     <div
       style={{
         minHeight: "100vh",
-        height: "100vh",
         background: "linear-gradient(145deg,var(--g50) 0%,var(--g100) 40%,var(--g200) 100%)",
         display: "flex",
         flexDirection: "column",
         position: "relative",
         fontFamily: "var(--font)",
-        overflow: "hidden"
+        paddingBottom: 0
       }}
     >
       <style>{globalStyles}</style>
@@ -55,22 +54,22 @@ export default function AuthShell({ children }) {
         }}
       />
       <div style={{ 
-        flex: 1, 
+        flex: 1,
         display: "flex", 
         alignItems: "center", 
         justifyContent: "center", 
         width: "100%", 
-        padding: window.innerWidth <= 768 ? "20px 16px" : "20px",
-        minHeight: 0
+        padding: window.innerWidth <= 768 ? "40px 16px" : "40px 20px",
+        minHeight: "calc(100vh - 50px)"
       }}>
         {children}
       </div>
-      {/* Sticky Footer - always visible at bottom */}
+      {/* Footer - scrolls with content */}
       <div
         style={{
           width: "100%",
           background: "linear-gradient(135deg, var(--g800) 0%, var(--g900) 100%)",
-          padding: window.innerWidth <= 768 ? "12px 16px" : "14px 20px",
+          padding: window.innerWidth <= 768 ? "14px 16px" : "16px 20px",
           textAlign: "center",
           boxShadow: "0 -2px 10px rgba(0, 0, 0, 0.08)",
           marginTop: "auto"
@@ -79,7 +78,7 @@ export default function AuthShell({ children }) {
         <p
           style={{
             color: "#fff",
-            fontSize: window.innerWidth <= 768 ? 10 : 12,
+            fontSize: window.innerWidth <= 768 ? 11 : 12,
             fontWeight: 700,
             letterSpacing: 0.4,
             margin: 0
