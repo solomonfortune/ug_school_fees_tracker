@@ -29,7 +29,7 @@ export default function WelcomePage({ onGetStarted }) {
 
   const pills = [
     ["✓ Any School", "✓ OTP Security", "✓ PDF Reports"],
-    ["✓ Add / Edit / Delete", "✓ Search & Filter", "✓ Class Management"],
+    ["✓ Add / Edit / Delete", "✓ Search, Filter", "✓ Class Management"],
     ["✓ Auto Receipts", "✓ Balance Updates", "✓ Multi-method"],
     ["✓ Live Filtering", "✓ PDF Export", "✓ Print Ready"]
   ];
@@ -115,6 +115,11 @@ export default function WelcomePage({ onGetStarted }) {
               <button onClick={onGetStarted} className="welcome-btn-primary">
                 Get Started <ChevronRight size={20} />
               </button>
+            </div>
+          </div>
+
+          <div className="welcome-bottom-row">
+            <div className="welcome-actions-inline">
               <button
                 onClick={() => goTo((idx - 1 + SLIDES.length) % SLIDES.length)}
                 className="welcome-btn-nav"
@@ -130,10 +135,9 @@ export default function WelcomePage({ onGetStarted }) {
                 <ChevronRight size={20} />
               </button>
             </div>
-          </div>
-
-          <div className="welcome-counter">
-            <span>{String(idx + 1).padStart(2, "0")}</span> / {String(SLIDES.length).padStart(2, "0")}
+            <div className="welcome-counter">
+              <span>{String(idx + 1).padStart(2, "0")}</span> / {String(SLIDES.length).padStart(2, "0")}
+            </div>
           </div>
         </div>
       </div>

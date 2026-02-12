@@ -96,7 +96,7 @@ export const SLIDES = [
     tag: "Payments",
     title: "Record & Track Payments",
     subtitle: "Instant Balance Updates",
-    desc: "Log payments via Mobile Money, Cash, or Bank Transfer. Balances update instantly, and every transaction earns a unique receipt number."
+    desc: "Log payments via Mobile Money, Cash, or Bank Transfer. Balances update instantly, and every transaction earns a receipt number."
   },
   {
     bg: "linear-gradient(135deg, #134e5e 0%, #0891b2 50%, #06b6d4 100%)",
