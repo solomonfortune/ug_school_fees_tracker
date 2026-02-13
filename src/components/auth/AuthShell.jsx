@@ -1,48 +1,39 @@
 import globalStyles from "../../styles/globals.css?raw";
 
-export default function AuthShell({ children }) {
+export default function AuthShell({ children, headerRight }) {
   return (
     <div
       className="auth-shell"
       style={{
-        width: "100vw",
-        background: "linear-gradient(145deg,var(--g50) 0%,var(--g100) 40%,var(--g200) 100%)",
+        width: "100%",
+        minHeight: "100vh",
+        background: "var(--s50)",
         display: "flex",
         flexDirection: "column",
         fontFamily: "var(--font)",
-        overflowX: "hidden"
       }}
     >
       <style>{globalStyles}</style>
 
-      {/* Background blobs */}
+      {/* Top bar */}
       <div style={{
-        position: "fixed",
-        width: 340, height: 340,
-        borderRadius: "50%",
-        background: "radial-gradient(circle,rgba(22,163,74,.1) 0%,transparent 70%)",
-        top: -120, right: -100,
-        pointerEvents: "none",
-        zIndex: 0
-      }} />
-      <div style={{
-        position: "fixed",
-        width: 220, height: 220,
-        borderRadius: "50%",
-        background: "radial-gradient(circle,rgba(74,222,128,.08) 0%,transparent 70%)",
-        bottom: -80, left: -80,
-        pointerEvents: "none",
-        zIndex: 0
-      }} />
-      <div style={{
-        position: "fixed",
-        width: 140, height: 140,
-        borderRadius: "50%",
-        background: "radial-gradient(circle,rgba(22,163,74,.06) 0%,transparent 70%)",
-        top: "60%", right: "15%",
-        pointerEvents: "none",
-        zIndex: 0
-      }} />
+        padding: "0 24px",
+        height: 56,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        borderBottom: "1px solid var(--s100)",
+        background: "#fff",
+        flexShrink: 0,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9, overflow: "hidden", boxShadow: "0 2px 8px rgba(22,163,74,.15)" }}>
+            <img src="/logo.png" alt="Logo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </div>
+          <span style={{ fontSize: 16, fontWeight: 800, color: "var(--s900)", letterSpacing: "-.2px" }}>myFeesTracker</span>
+        </div>
+        {headerRight && <div>{headerRight}</div>}
+      </div>
 
       {/* Content */}
       <div style={{
@@ -52,30 +43,24 @@ export default function AuthShell({ children }) {
         justifyContent: "center",
         width: "100%",
         padding: "40px 16px",
-        position: "relative",
-        zIndex: 1
       }}>
         {children}
       </div>
 
-      {/* Footer - dynamic: sits right after content, always at bottom minimum */}
+      {/* Footer */}
       <div style={{
-        width: "100%",
-        background: "linear-gradient(135deg, var(--g800) 0%, var(--g900) 100%)",
-        padding: "14px 20px",
+        padding: "20px 24px",
         textAlign: "center",
         flexShrink: 0,
-        position: "relative",
-        zIndex: 1
+        borderTop: "1px solid var(--s100)",
       }}>
         <p style={{
-          color: "#fff",
-          fontSize: 12,
-          fontWeight: 700,
-          letterSpacing: 0.4,
-          margin: 0
+          color: "var(--s400)",
+          fontSize: 12.5,
+          fontWeight: 500,
+          margin: 0,
         }}>
-          All rights reserved © Geowise Media 2026
+          © 2026 myFeesTracker by Geowise Media. All rights reserved.
         </p>
       </div>
     </div>

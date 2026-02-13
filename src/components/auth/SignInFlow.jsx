@@ -189,7 +189,11 @@ export default function SignInFlow({ onDone, onBack }) {
   const hint = step === "school" ? "Enter your school name" : step === "email" ? "Enter your registered email" : step === "password" ? (forgotPasswordMode ? "Reset your password" : "Enter your password") : "Verify your email address";
 
   return (
-    <AuthShell>
+    <AuthShell headerRight={
+      <button onClick={onBack} style={{ background: "none", border: "none", color: "var(--s500)", fontSize: 13, cursor: "pointer", fontFamily: "var(--font)" }}>
+        Don't have an account? <span style={{ color: "var(--g600)", fontWeight: 600, textDecoration: "underline" }}>Create one</span>
+      </button>
+    }>
       {toast && <Toast msg={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
       <div style={CARD_STYLE}>
         <Button variant="ghost" style={{ padding: "4px 0", marginBottom: 14, fontSize: 12.5 }} onClick={goBack}>

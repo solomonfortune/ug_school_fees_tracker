@@ -299,7 +299,11 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
     );
 
   return (
-    <AuthShell>
+    <AuthShell headerRight={
+      <button onClick={onBack} style={{ background: "none", border: "none", color: "var(--s500)", fontSize: 13, cursor: "pointer", fontFamily: "var(--font)" }}>
+        Already have an account? <span style={{ color: "var(--g600)", fontWeight: 600, textDecoration: "underline" }}>Sign In</span>
+      </button>
+    }>
       {toast && <Toast msg={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
       <div style={CARD_STYLE}>
         <Button variant="ghost" style={{ padding: "4px 0", marginBottom: 14, fontSize: 12.5 }} onClick={goBack}>

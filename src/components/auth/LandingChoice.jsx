@@ -17,13 +17,12 @@ const CARD_STYLE = {
 const LOGO_ICON = {
   width: 52,
   height: 52,
-  background: "linear-gradient(135deg,var(--g600),var(--g700))",
   borderRadius: 15,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   margin: "0 auto 12px",
-  boxShadow: "0 4px 14px rgba(22,163,74,.3)"
+  overflow: "hidden"
 };
 
 export default function LandingChoice({ onCreateSchool, onSignIn }) {
@@ -31,7 +30,7 @@ export default function LandingChoice({ onCreateSchool, onSignIn }) {
     <AuthShell>
       <div className="ai" style={CARD_STYLE}>
         <div style={{ textAlign: "center", marginBottom: 22 }}>
-          <div style={{ ...LOGO_ICON, overflow: "hidden", padding: 0 }}>
+          <div style={LOGO_ICON}>
             <img src="/logo.png" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 15 }} />
           </div>
           <p style={{ fontSize: 23, fontWeight: 800, color: "var(--s900)", letterSpacing: "-.3px" }}>myFeesTracker</p>
