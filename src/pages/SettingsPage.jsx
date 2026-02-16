@@ -8,6 +8,7 @@ import Toast from "../components/ui/Toast";
 import ErrorBox from "../components/ui/ErrorBox";
 import InfoBox from "../components/ui/InfoBox";
 import Avatar from "../components/ui/Avatar";
+import Select from "../components/ui/Select";
 import { updateSchoolSettings } from "../utils/firebase";
 
 const CURRENCIES = ["UGX", "KES", "TZS", "GHS", "NGN", "ZMW", "USD", "EUR"];
@@ -181,31 +182,13 @@ export default function SettingsPage({ school, schoolKey, refresh, onDeleteSchoo
             </div>
             <div>
               <Label>Currency</Label>
-              <select
+              <Select
                 value={form.currency}
                 onChange={(e) => handleFormChange("currency", e.target.value)}
+                options={CURRENCIES.map(c => ({ value: c, label: c }))}
                 disabled={loading}
-                style={{
-                  marginTop: 6,
-                  width: "100%",
-                  padding: "10px 14px",
-                  border: "1.5px solid var(--s200)",
-                  borderRadius: 9,
-                  fontSize: 13.5,
-                  color: "var(--s800)",
-                  background: "#fff",
-                  outline: "none",
-                  fontFamily: "var(--font)",
-                  cursor: "pointer",
-                  transition: "all .2s"
-                }}
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                style={{ marginTop: 6 }}
+              />
             </div>
             <div>
               <Label>Address</Label>

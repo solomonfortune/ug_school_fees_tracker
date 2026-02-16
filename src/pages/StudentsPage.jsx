@@ -7,6 +7,7 @@ import Badge from "../components/ui/Badge";
 import Toast from "../components/ui/Toast";
 import ErrorBox from "../components/ui/ErrorBox";
 import InfoBox from "../components/ui/InfoBox";
+import Select from "../components/ui/Select";
 import { TERMS, getClassesBySchoolType, getNextClass, isInFinalClass } from "../utils/constants.js";
 import { formatNumber } from "../utils/helpers.js";
 import { addStudent, updateStudent, deleteStudent, promoteStudent, promoteStudentsBulk, markStudentCompleted } from "../utils/firebase";
@@ -330,19 +331,18 @@ export default function StudentsPage({ school, schoolKey, refresh }) {
           <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--s400)" }} />
           <Input style={{ paddingLeft: 36 }} placeholder="Search name or reg. number" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <select className="inp" style={{ ...ss, width: 145 }} value={classF} onChange={(e) => setClassF(e.target.value)}>
-          <option value="All">All Classes</option>
-          {CLASSES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select className="inp" style={{ ...ss, width: 135 }} value={statusF} onChange={(e) => setStatusF(e.target.value)}>
-          <option value="All">All Status</option>
-          <option value="Paid">Paid</option>
-          <option value="Unpaid">Unpaid</option>
-        </select>
+        <Select
+          value={classF}
+          onChange={(e) => setClassF(e.target.value)}
+          options={[{ value: "All", label: "All Classes" }, ...CLASSES.map(c => ({ value: c, label: c }))]}
+          width={145}
+        />
+        <Select
+          value={statusF}
+          onChange={(e) => setStatusF(e.target.value)}
+          options={[{ value: "All", label: "All Status" }, { value: "Paid", label: "Paid" }, { value: "Unpaid", label: "Unpaid" }]}
+          width={135}
+        />
         <Button variant="secondary" onClick={openBulkPromote} style={{ gap: 6 }}>
           <ArrowUpCircle size={15} /> Promote Class
         </Button>
@@ -464,23 +464,16 @@ export default function StudentsPage({ school, schoolKey, refresh }) {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div style={{ marginBottom: 14 }}>
                   <Label>Class *</Label>
-                  <select
-                    className="inp"
-                    style={ss}
+                  <Select
                     value={form.classId}
                     onChange={(e) => {
                       setForm({ ...form, classId: e.target.value });
                       setFormErr("");
                     }}
+                    options={[{ value: "", label: "Select class" }, ...CLASSES.map(c => ({ value: c, label: c }))]}
                     disabled={loading}
-                  >
-                    <option value="">Select class</option>
-                    {CLASSES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="Select class"
+                  />
                 </div>
                 <div style={{ marginBottom: 14 }}>
                   <Label>Academic Year</Label>
@@ -490,19 +483,12 @@ export default function StudentsPage({ school, schoolKey, refresh }) {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
                   <Label>Term</Label>
-                  <select 
-                    className="inp" 
-                    style={ss} 
-                    value={form.term} 
-                    onChange={(e) => setForm({ ...form, term: e.target.value })} 
+                  <Select
+                    value={form.term}
+                    onChange={(e) => setForm({ ...form, term: e.target.value })}
+                    options={TERMS.map(t => ({ value: t, label: t }))}
                     disabled={loading}
-                  >
-                    {TERMS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
+                  />
                   {/* Warning when term changes during edit */}
                   {modal?.mode === "edit" && (() => {
                     const existingStudent = students.find(s => s.id === form._id);
@@ -647,20 +633,13 @@ export default function StudentsPage({ school, schoolKey, refresh }) {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                     <div>
                       <Label>New Class *</Label>
-                      <select
-                        className="inp"
-                        style={ss}
+                      <Select
                         value={promoteForm.newClass}
                         onChange={(e) => setPromoteForm({ ...promoteForm, newClass: e.target.value })}
+                        options={[{ value: "", label: "Select class" }, ...CLASSES.map(c => ({ value: c, label: c }))]}
                         disabled={loading}
-                      >
-                        <option value="">Select class</option>
-                        {CLASSES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                        placeholder="Select class"
+                      />
                     </div>
                     <div>
                       <Label>New Academic Year *</Label>
@@ -746,27 +725,23 @@ export default function StudentsPage({ school, schoolKey, refresh }) {
 
               <div style={{ marginBottom: 14 }}>
                 <Label>Select Class to Promote *</Label>
-                <select
-                  className="inp"
-                  style={ss}
+                <Select
                   value={bulkPromoteClass}
                   onChange={(e) => {
                     setBulkPromoteClass(e.target.value);
                     setSelectedForPromotion([]);
                     setFormErr("");
                   }}
+                  options={[
+                    { value: "", label: "Select class" },
+                    ...CLASSES.filter(c => !isInFinalClass(c, school.schoolType)).map((c) => {
+                      const count = students.filter(s => s.classId === c && s.status !== "completed").length;
+                      return { value: c, label: `${c} (${count} student${count !== 1 ? "s" : ""})` };
+                    })
+                  ]}
                   disabled={loading}
-                >
-                  <option value="">Select class</option>
-                  {CLASSES.filter(c => !isInFinalClass(c, school.schoolType)).map((c) => {
-                    const count = students.filter(s => s.classId === c && s.status !== "completed").length;
-                    return (
-                      <option key={c} value={c}>
-                        {c} ({count} student{count !== 1 ? "s" : ""})
-                      </option>
-                    );
-                  })}
-                </select>
+                  placeholder="Select class"
+                />
               </div>
 
               {bulkPromoteClass && (

@@ -7,6 +7,7 @@ import Badge from "../components/ui/Badge";
 import Toast from "../components/ui/Toast";
 import ErrorBox from "../components/ui/ErrorBox";
 import InfoBox from "../components/ui/InfoBox";
+import Select from "../components/ui/Select";
 import { METHODS } from "../utils/constants.js";
 import { formatNumber } from "../utils/helpers.js";
 import { addPaymentCategory, deletePaymentCategory, addOtherPayment, deleteOtherPayment } from "../utils/firebase";
@@ -392,18 +393,18 @@ export default function OtherPaymentsPage({ school, schoolKey, refresh }) {
           <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--s400)" }} />
           <Input style={{ paddingLeft: 36 }} placeholder="Search payments..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <select className="inp" style={{ ...ss, width: 160 }} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-          <option value="All">All Categories</option>
-          {allCategories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-        <select className="inp" style={{ ...ss, width: 140 }} value={methodFilter} onChange={(e) => setMethodFilter(e.target.value)}>
-          <option value="All">All Methods</option>
-          {METHODS.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
+        <Select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          options={[{ value: "All", label: "All Categories" }, ...allCategories.map(c => ({ value: c.id, label: c.name }))]}
+          width={170}
+        />
+        <Select
+          value={methodFilter}
+          onChange={(e) => setMethodFilter(e.target.value)}
+          options={[{ value: "All", label: "All Methods" }, ...METHODS.map(m => ({ value: m, label: m }))]}
+          width={150}
+        />
         <Button variant="secondary" onClick={openAddCategory} style={{ gap: 6 }}>
           <FolderPlus size={15} /> Add Category
         </Button>
@@ -576,18 +577,13 @@ export default function OtherPaymentsPage({ school, schoolKey, refresh }) {
 
               <div style={{ marginBottom: 14 }}>
                 <Label>Payment Category *</Label>
-                <select
-                  className="inp"
-                  style={ss}
+                <Select
                   value={paymentForm.categoryId}
                   onChange={(e) => { setPaymentForm({ ...paymentForm, categoryId: e.target.value }); setFormErr(""); }}
+                  options={[{ value: "", label: "Select category" }, ...allCategories.map(c => ({ value: c.id, label: c.name }))]}
                   disabled={loading}
-                >
-                  <option value="">Select category</option>
-                  {allCategories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
+                  placeholder="Select category"
+                />
               </div>
 
               <div style={{ marginBottom: 14 }}>
@@ -613,17 +609,12 @@ export default function OtherPaymentsPage({ school, schoolKey, refresh }) {
                 </div>
                 <div>
                   <Label>Payment Method *</Label>
-                  <select
-                    className="inp"
-                    style={ss}
+                  <Select
                     value={paymentForm.method}
                     onChange={(e) => setPaymentForm({ ...paymentForm, method: e.target.value })}
+                    options={METHODS.map(m => ({ value: m, label: m }))}
                     disabled={loading}
-                  >
-                    {METHODS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
 

@@ -4,6 +4,7 @@ import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import Label from "../components/ui/Label";
 import Badge from "../components/ui/Badge";
+import Select from "../components/ui/Select";
 import { TERMS, getClassesBySchoolType } from "../utils/constants.js";
 import { formatNumber, formatShortNumber } from "../utils/helpers.js";
 
@@ -694,21 +695,15 @@ export default function ReportsPage({ school }) {
           {(reportType !== "student" || selectedStudent) && (
             <div>
               <Label>Year {reportType === "year" ? "*" : ""}</Label>
-              <select
+              <Select
                 value={yearFilter}
                 onChange={(e) => setYearFilter(e.target.value)}
-                style={selectStyle}
-              >
-                {reportType === "year" ? (
-                  years.filter(y => y !== "All").map((y) => (
-                    <option key={y} value={y}>{y}</option>
-                  ))
-                ) : (
-                  years.map((y) => (
-                    <option key={y} value={y}>{y}</option>
-                  ))
-                )}
-              </select>
+                options={reportType === "year"
+                  ? years.filter(y => y !== "All").map(y => ({ value: y, label: y }))
+                  : years.map(y => ({ value: y, label: y }))
+                }
+                style={{ marginTop: 6 }}
+              />
             </div>
           )}
 
@@ -716,24 +711,15 @@ export default function ReportsPage({ school }) {
           {reportType !== "student" && reportType !== "year" && (
             <div>
               <Label>Term {reportType === "term" ? "*" : ""}</Label>
-              <select
+              <Select
                 value={termFilter}
                 onChange={(e) => setTermFilter(e.target.value)}
-                style={selectStyle}
-              >
-                {reportType === "term" ? (
-                  TERMS.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))
-                ) : (
-                  <>
-                    <option value="All">All</option>
-                    {TERMS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </>
-                )}
-              </select>
+                options={reportType === "term"
+                  ? TERMS.map(t => ({ value: t, label: t }))
+                  : [{ value: "All", label: "All" }, ...TERMS.map(t => ({ value: t, label: t }))]
+                }
+                style={{ marginTop: 6 }}
+              />
             </div>
           )}
 
@@ -741,24 +727,15 @@ export default function ReportsPage({ school }) {
           {reportType !== "student" && (
             <div>
               <Label>Class {reportType === "class" ? "*" : ""}</Label>
-              <select
+              <Select
                 value={classFilter}
                 onChange={(e) => setClassFilter(e.target.value)}
-                style={selectStyle}
-              >
-                {reportType === "class" ? (
-                  CLASSES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))
-                ) : (
-                  <>
-                    <option value="All">All</option>
-                    {CLASSES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </>
-                )}
-              </select>
+                options={reportType === "class"
+                  ? CLASSES.map(c => ({ value: c, label: c }))
+                  : [{ value: "All", label: "All" }, ...CLASSES.map(c => ({ value: c, label: c }))]
+                }
+                style={{ marginTop: 6 }}
+              />
             </div>
           )}
 

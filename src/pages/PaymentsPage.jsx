@@ -8,6 +8,7 @@ import Toast from "../components/ui/Toast";
 import ErrorBox from "../components/ui/ErrorBox";
 import InfoBox from "../components/ui/InfoBox";
 import Avatar from "../components/ui/Avatar";
+import Select from "../components/ui/Select";
 import { METHODS, TERMS } from "../utils/constants.js";
 import { formatNumber, generateReceipt } from "../utils/helpers.js";
 import { addPayment } from "../utils/firebase";
@@ -192,22 +193,20 @@ export default function PaymentsPage({ school, schoolKey, refresh }) {
           <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--s400)" }} />
           <Input style={{ paddingLeft: 36 }} placeholder="Search receipt or student" value={modal ? "" : search} onChange={(e) => !modal && setSearch(e.target.value)} disabled={modal !== null} />
         </div>
-        <select className="inp" style={{ ...ss, width: 145 }} value={methodF} onChange={(e) => setMethodF(e.target.value)} disabled={modal !== null}>
-          <option value="All">All Methods</option>
-          {METHODS.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <select className="inp" style={{ ...ss, width: 125 }} value={termF} onChange={(e) => setTermF(e.target.value)} disabled={modal !== null}>
-          <option value="All">All Terms</option>
-          {TERMS.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={methodF}
+          onChange={(e) => setMethodF(e.target.value)}
+          options={[{ value: "All", label: "All Methods" }, ...METHODS.map(m => ({ value: m, label: m }))]}
+          disabled={modal !== null}
+          width={155}
+        />
+        <Select
+          value={termF}
+          onChange={(e) => setTermF(e.target.value)}
+          options={[{ value: "All", label: "All Terms" }, ...TERMS.map(t => ({ value: t, label: t }))]}
+          disabled={modal !== null}
+          width={130}
+        />
         <Button variant="primary" onClick={openPaymentModal}>
           <Plus size={15} /> Record Payment
         </Button>
@@ -415,26 +414,24 @@ export default function PaymentsPage({ school, schoolKey, refresh }) {
                 </div>
                 <div>
                   <Label>Payment Method *</Label>
-                  <select className="inp" style={ss} value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} disabled={loading}>
-                    {METHODS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    value={form.method}
+                    onChange={(e) => setForm({ ...form, method: e.target.value })}
+                    options={METHODS.map(m => ({ value: m, label: m }))}
+                    disabled={loading}
+                  />
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                 <div>
                   <Label>Term *</Label>
-                  <select className="inp" style={ss} value={form.term} onChange={(e) => setForm({ ...form, term: e.target.value })} disabled={loading}>
-                    {TERMS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    value={form.term}
+                    onChange={(e) => setForm({ ...form, term: e.target.value })}
+                    options={TERMS.map(t => ({ value: t, label: t }))}
+                    disabled={loading}
+                  />
                 </div>
                 <div>
                   <Label>Date *</Label>
