@@ -1,12 +1,13 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Check } from "lucide-react";
 
 export default function Select({ value, onChange, options = [], placeholder, disabled, style = {}, width }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const listRef = useRef(null);
+  const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
+  const triggerRef = useRef(null);
+  const dropdownRef = useRef(null);
 
-  // options can be: ["val1","val2"] or [{value:"v",label:"l"}]
   const normalizedOptions = options.map(o =>
     typeof o === "string" ? { value: o, label: o } : o
   );
@@ -14,20 +15,60 @@ export default function Select({ value, onChange, options = [], placeholder, dis
   const selected = normalizedOptions.find(o => o.value === value);
   const displayLabel = selected ? selected.label : (placeholder || "Select...");
 
+  // Calculate position of dropdown relative to viewport
+  const updatePosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const dropdownHeight = Math.min(normalizedOptions.length * 40 + 12, 268);
+    const openAbove = spaceBelow < dropdownHeight && rect.top > dropdownHeight;
+
+    setPos({
+      top: openAbove ? rect.top - dropdownHeight - 6 : rect.bottom + 6,
+      left: rect.left,
+      width: rect.width,
+      openAbove,
+    });
+  }, [normalizedOptions.length]);
+
+  // Open handler
+  const handleOpen = () => {
+    if (disabled) return;
+    updatePosition();
+    setOpen(prev => !prev);
+  };
+
   // Close on outside click
   useEffect(() => {
     if (!open) return;
     const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (
+        triggerRef.current && !triggerRef.current.contains(e.target) &&
+        dropdownRef.current && !dropdownRef.current.contains(e.target)
+      ) {
+        setOpen(false);
+      }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  // Update position on scroll/resize while open
+  useEffect(() => {
+    if (!open) return;
+    const handler = () => updatePosition();
+    window.addEventListener("scroll", handler, true);
+    window.addEventListener("resize", handler);
+    return () => {
+      window.removeEventListener("scroll", handler, true);
+      window.removeEventListener("resize", handler);
+    };
+  }, [open, updatePosition]);
+
   // Scroll to selected item when opened
   useEffect(() => {
-    if (open && listRef.current && value) {
-      const active = listRef.current.querySelector('[data-active="true"]');
+    if (open && dropdownRef.current && value) {
+      const active = dropdownRef.current.querySelector('[data-active="true"]');
       if (active) active.scrollIntoView({ block: "nearest" });
     }
   }, [open, value]);
@@ -35,7 +76,7 @@ export default function Select({ value, onChange, options = [], placeholder, dis
   // Keyboard navigation
   const handleKeyDown = (e) => {
     if (disabled) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(!open); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleOpen(); }
     if (e.key === "Escape") setOpen(false);
     if (e.key === "ArrowDown" && open) {
       e.preventDefault();
@@ -52,12 +93,13 @@ export default function Select({ value, onChange, options = [], placeholder, dis
   };
 
   return (
-    <div ref={ref} className="custom-select-root" style={{ position: "relative", width: width || "100%", ...style }}>
+    <div className="custom-select-root" style={{ position: "relative", width: width || "100%", ...style }}>
       {/* Trigger */}
       <button
+        ref={triggerRef}
         type="button"
         className={`custom-select-trigger ${open ? "open" : ""} ${disabled ? "disabled" : ""}`}
-        onClick={() => !disabled && setOpen(!open)}
+        onClick={handleOpen}
         onKeyDown={handleKeyDown}
         tabIndex={disabled ? -1 : 0}
         aria-expanded={open}
@@ -72,9 +114,19 @@ export default function Select({ value, onChange, options = [], placeholder, dis
         />
       </button>
 
-      {/* Dropdown */}
-      {open && (
-        <div className="custom-select-dropdown" role="listbox" ref={listRef}>
+      {/* Dropdown via portal — renders at body level so no overflow clipping */}
+      {open && createPortal(
+        <div
+          ref={dropdownRef}
+          className={`custom-select-dropdown ${pos.openAbove ? "above" : ""}`}
+          role="listbox"
+          style={{
+            position: "fixed",
+            top: pos.top,
+            left: pos.left,
+            width: pos.width,
+          }}
+        >
           {normalizedOptions.map((opt) => {
             const isActive = opt.value === value;
             return (
@@ -97,7 +149,8 @@ export default function Select({ value, onChange, options = [], placeholder, dis
               </button>
             );
           })}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
