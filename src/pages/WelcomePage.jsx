@@ -21,6 +21,7 @@ function useReveal(threshold = 0.15) {
 
 export default function WelcomePage({ onGetStarted }) {
   const [pricingOpen, setPricingOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [navSolid, setNavSolid] = useState(false);
@@ -72,7 +73,6 @@ export default function WelcomePage({ onGetStarted }) {
         <div className="lp-nav-links">
           <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="lp-nav-btn">Features</button>
           <button onClick={() => setPricingOpen(true)} className="lp-nav-btn">Pricing</button>
-          <button onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })} className="lp-nav-btn">About</button>
           <div style={{ width: 1, height: 24, background: "var(--s200)", margin: "0 8px" }} />
           <button onClick={onGetStarted} className="lp-nav-btn" style={{ color: "var(--g700)", fontWeight: 600 }}>Sign In</button>
           <button onClick={onGetStarted} className="lp-cta-sm">Get Started</button>
@@ -90,8 +90,8 @@ export default function WelcomePage({ onGetStarted }) {
               <span style={{ fontSize: 16, fontWeight: 700 }}>Menu</span>
               <button onClick={() => setMobileMenu(false)} style={{ background: "none", border: "none", cursor: "pointer" }}><X size={20} /></button>
             </div>
-            {["Features", "Pricing", "About"].map(t => (
-              <button key={t} onClick={() => { setMobileMenu(false); if (t === "Pricing") setPricingOpen(true); else document.getElementById(t.toLowerCase())?.scrollIntoView({ behavior: "smooth" }); }} style={{ background: "none", border: "none", display: "block", width: "100%", textAlign: "left", padding: "12px 0", fontSize: 15, fontWeight: 500, color: "var(--s700)", cursor: "pointer", borderBottom: "1px solid var(--s100)", fontFamily: "var(--font)" }}>{t}</button>
+            {["Features", "Pricing"].map(t => (
+              <button key={t} onClick={() => { setMobileMenu(false); if (t === "Pricing") setPricingOpen(true); else if (t === "About") window.open("https://geowisemedia.com/", "_blank"); else document.getElementById(t.toLowerCase())?.scrollIntoView({ behavior: "smooth" }); }} style={{ background: "none", border: "none", display: "block", width: "100%", textAlign: "left", padding: "12px 0", fontSize: 15, fontWeight: 500, color: "var(--s700)", cursor: "pointer", borderBottom: "1px solid var(--s100)", fontFamily: "var(--font)" }}>{t}</button>
             ))}
             <button onClick={() => { setMobileMenu(false); onGetStarted(); }} style={{ background: "var(--g600)", color: "#fff", border: "none", fontSize: 15, fontWeight: 600, cursor: "pointer", padding: "14px 0", borderRadius: 12, marginTop: 12, width: "100%", fontFamily: "var(--font)" }}>Get Started</button>
           </div>
@@ -128,7 +128,7 @@ export default function WelcomePage({ onGetStarted }) {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
                 <div>
                   <p style={{ fontSize: 11, color: "var(--s400)", fontWeight: 600, textTransform: "uppercase", letterSpacing: ".5px" }}>Total Collected</p>
-                  <p className="lp-counter" style={{ fontSize: 28, fontWeight: 800, color: "var(--g700)" }}>UGX 51.4M</p>
+                  <p className="lp-counter" style={{ fontSize: 28, fontWeight: 800, color: "var(--g700)" }}>UGX 51.7M</p>
                 </div>
                 <div className="lp-icon-pulse" style={{ width: 48, height: 48, borderRadius: 12, background: "var(--g50)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <BarChart3 size={24} color="var(--g600)" />
@@ -189,9 +189,10 @@ export default function WelcomePage({ onGetStarted }) {
           <div className="lp-orb lp-orb-1" style={{ top: -60, right: -60, width: 200, height: 200, background: "rgba(255,255,255,.06)" }} />
           <div className="lp-orb lp-orb-2" style={{ bottom: -40, left: -40, width: 150, height: 150, background: "rgba(255,255,255,.04)" }} />
           <h2 style={{ fontSize: "clamp(24px, 3.5vw, 36px)", fontWeight: 900, color: "#fff", marginBottom: 16, position: "relative" }}>Ready to transform your school's billing?</h2>
-          <p style={{ fontSize: 16, color: "rgba(255,255,255,.8)", maxWidth: 480, margin: "0 auto 32px", lineHeight: 1.7, position: "relative" }}>Trust us in simplifying fee collection process today. No hidden costs.</p>
+          <p style={{ fontSize: 16, color: "rgba(255,255,255,.8)", maxWidth: 480, margin: "0 auto 32px", lineHeight: 1.7, position: "relative" }}>Join hundreds of schools across the country simplifying their fee collection process today. No hidden costs.</p>
           <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap", position: "relative" }}>
             <button onClick={onGetStarted} className="lp-cta-btn" style={{ background: "#fff", color: "var(--g700)", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", padding: "14px 28px", borderRadius: 12, fontFamily: "var(--font)", boxShadow: "0 4px 16px rgba(0,0,0,.15)" }}>Get Started Now</button>
+            <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} style={{ background: "transparent", color: "#fff", border: "none", fontSize: 15, fontWeight: 600, cursor: "pointer", padding: "14px 20px", fontFamily: "var(--font)", textDecoration: "underline", textUnderlineOffset: 3, transition: "all .3s" }}>Learn more →</button>
           </div>
         </div>
       </section>
@@ -207,7 +208,7 @@ export default function WelcomePage({ onGetStarted }) {
                 </div>
                 <span style={{ fontSize: 16, fontWeight: 800, color: "var(--s900)" }}>myFeesTracker</span>
               </div>
-              <p style={{ fontSize: 13, color: "var(--s500)", lineHeight: 1.6 }}>A reliable platform for modern school financial management.</p>
+              <p style={{ fontSize: 13, color: "var(--s500)", lineHeight: 1.6 }}>The most reliable platform for modern school financial management. Trusted by educators worldwide.</p>
             </div>
             {[
               { title: "Product", items: ["Features", "Pricing"] },
@@ -218,7 +219,15 @@ export default function WelcomePage({ onGetStarted }) {
                 <p style={{ fontSize: 12, fontWeight: 700, color: "var(--s900)", letterSpacing: ".5px", textTransform: "uppercase", marginBottom: 14 }}>{col.title}</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {col.items.map((item, ii) => (
-                    <button key={ii} className="lp-footer-link" onClick={() => { if (item === "Features") document.getElementById("features")?.scrollIntoView({ behavior: "smooth" }); else if (item === "About Us") document.getElementById("about")?.scrollIntoView({ behavior: "smooth" }); else setPricingOpen(true); }} style={{ background: "none", border: "none", color: "var(--s500)", fontSize: 13.5, cursor: "pointer", textAlign: "left", padding: 0, fontFamily: "var(--font)", display: "inline-block" }}>{item}</button>
+                    <button key={ii} className="lp-footer-link" onClick={() => {
+                      if (item === "Features") document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+                      else if (item === "About Us") window.open("https://geowisemedia.com/", "_blank");
+                      else if (item === "Help Center") window.open("mailto:info@geowisemedia.com?subject=myFeesTracker%20Support%20Request&body=Hello%20Geowise%20Media%20Team%2C%0A%0AI%20need%20help%20with%20myFeesTracker.%0A%0ASchool%20Name%3A%20%0AIssue%3A%20%0A%0AThank%20you.", "_blank");
+                      else if (item === "Contact") window.open("tel:+256200909909");
+                      else if (item === "Privacy Policy") setPrivacyOpen(true);
+                      else if (item === "Terms of Service") setPricingOpen(true);
+                      else setPricingOpen(true);
+                    }} style={{ background: "none", border: "none", color: "var(--s500)", fontSize: 13.5, cursor: "pointer", textAlign: "left", padding: 0, fontFamily: "var(--font)", display: "inline-block" }}>{item}</button>
                   ))}
                 </div>
               </div>
@@ -270,6 +279,82 @@ export default function WelcomePage({ onGetStarted }) {
             <h3 style={{ fontSize: 22, fontWeight: 800, color: "var(--s900)", marginBottom: 10 }}>Feature Yet to Come</h3>
             <p style={{ fontSize: 14.5, color: "var(--s500)", lineHeight: 1.7 }}>We're working hard on this feature. It will be available soon. Stay tuned for updates!</p>
             <button onClick={() => setPricingOpen(false)} className="lp-btn-hero" style={{ marginTop: 24, background: "var(--g600)", color: "#fff", border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "12px 32px", borderRadius: 10, fontFamily: "var(--font)", boxShadow: "0 2px 8px rgba(22,163,74,.3)" }}>Got it</button>
+          </div>
+        </div>
+      )}
+
+      {/* ═══ PRIVACY POLICY MODAL ═══ */}
+      {privacyOpen && (
+        <div className="lp-modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => setPrivacyOpen(false)}>
+          <div className="lp-modal-card" style={{ background: "#fff", borderRadius: 20, padding: "36px 32px", maxWidth: 640, width: "100%", maxHeight: "85vh", overflowY: "auto", position: "relative", textAlign: "left" }} onClick={e => e.stopPropagation()}>
+            <button onClick={() => setPrivacyOpen(false)} style={{ position: "sticky", top: 0, float: "right", background: "var(--s50)", border: "none", borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 2 }}><X size={16} /></button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, overflow: "hidden" }}>
+                <img src="/logo.png" alt="Logo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+              <div>
+                <p style={{ fontSize: 18, fontWeight: 800, color: "var(--s900)" }}>Privacy Policy</p>
+                <p style={{ fontSize: 12, color: "var(--s400)" }}>Last updated: February 2026</p>
+              </div>
+            </div>
+
+            <div style={{ fontSize: 13.5, color: "var(--s600)", lineHeight: 1.8 }}>
+              <p style={{ marginBottom: 16 }}>
+                Geowise Media ("we", "us", "our") operates the myFeesTracker platform. This Privacy Policy explains how we collect, use, store, and protect your information when you use our school fees management service.
+              </p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>1. Information We Collect</p>
+              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>School Information:</strong> School name, school type (primary or secondary), and class/term structure configured during registration.</p>
+              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>Administrator Information:</strong> Two administrator email addresses and encrypted passwords registered per school account. These are the only individuals who can access your school's data.</p>
+              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>Student Records:</strong> Student names, classes, academic years, terms, and fee obligations as entered by your school's administrators.</p>
+              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>Payment Records:</strong> Payment amounts, payment methods (Mobile Money, Cash, Bank Transfer, Cheque), receipt numbers, dates, and associated student information.</p>
+              <p style={{ marginBottom: 16 }}><strong style={{ color: "var(--s800)" }}>Usage Data:</strong> We may collect basic usage data such as login times and feature usage to improve our service.</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>2. How We Use Your Information</p>
+              <p style={{ marginBottom: 8 }}>We use the information collected to:</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Provide and maintain the myFeesTracker service</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Enable fee tracking, payment recording, and report generation</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Send email verification codes (OTP) for account security</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Generate PDF receipts and financial reports</p>
+              <p style={{ marginBottom: 16, paddingLeft: 16 }}>• Improve and develop new features for the platform</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>3. Data Storage & Security</p>
+              <p style={{ marginBottom: 8 }}>Your data is stored securely on Google Firebase infrastructure, which provides enterprise-grade security including encryption at rest and in transit.</p>
+              <p style={{ marginBottom: 8 }}>Access to each school's data is strictly limited to the two registered administrator email addresses. No other users can view, edit, or access your school's records.</p>
+              <p style={{ marginBottom: 16 }}>Passwords are securely hashed by Firebase Authentication and are never stored in plain text. We do not have access to your passwords.</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>4. Data Sharing</p>
+              <p style={{ marginBottom: 8 }}>We do <strong style={{ color: "var(--s900)" }}>not</strong> sell, trade, rent, or share your personal information or school data with any third parties.</p>
+              <p style={{ marginBottom: 16 }}>We may disclose information only if required by law or to protect the rights, property, or safety of Geowise Media, our users, or others.</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>5. Data Retention</p>
+              <p style={{ marginBottom: 8 }}>Your school's data is retained for as long as your account is active. If you wish to delete your school account and all associated data, you may do so through the Settings page within the application.</p>
+              <p style={{ marginBottom: 16 }}>Upon account deletion, all school data including student records, payment history, and administrator information is permanently removed from our servers.</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>6. Your Rights</p>
+              <p style={{ marginBottom: 8 }}>As a school administrator, you have the right to:</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Access all data stored about your school at any time through the dashboard</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Edit or correct any student or payment records</p>
+              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Export your data as PDF reports</p>
+              <p style={{ marginBottom: 16, paddingLeft: 16 }}>• Delete your school account and all associated data</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>7. Children's Privacy</p>
+              <p style={{ marginBottom: 16 }}>myFeesTracker is designed for use by school administrators, not students. While the platform stores student names and fee information as entered by administrators, it does not directly collect information from children or allow student access.</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>8. Changes to This Policy</p>
+              <p style={{ marginBottom: 16 }}>We may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated revision date. Continued use of the platform after changes constitutes acceptance of the updated policy.</p>
+
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>9. Contact Us</p>
+              <p style={{ marginBottom: 8 }}>If you have any questions or concerns about this Privacy Policy or how your data is handled, please contact us:</p>
+              <div style={{ background: "var(--s50)", borderRadius: 12, padding: "16px 20px", marginTop: 10 }}>
+                <p style={{ marginBottom: 6 }}><strong style={{ color: "var(--s800)" }}>Geowise Media</strong></p>
+                <p style={{ marginBottom: 4 }}>Email: <a href="mailto:info@geowisemedia.com" style={{ color: "var(--g600)", textDecoration: "underline" }}>info@geowisemedia.com</a></p>
+                <p>Phone: <a href="tel:+256200909909" style={{ color: "var(--g600)", textDecoration: "underline" }}>+256 200 909 909</a></p>
+              </div>
+            </div>
+
+            <button onClick={() => setPrivacyOpen(false)} className="lp-btn-hero" style={{ marginTop: 28, background: "var(--g600)", color: "#fff", border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "12px 32px", borderRadius: 10, fontFamily: "var(--font)", boxShadow: "0 2px 8px rgba(22,163,74,.3)", display: "block", width: "100%" }}>I Understand</button>
           </div>
         </div>
       )}
