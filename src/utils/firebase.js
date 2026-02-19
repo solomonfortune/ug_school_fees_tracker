@@ -54,15 +54,17 @@ export const createSchool = async (schoolName, email1, email2, schoolType) => {
       return { success: false, error: "A school with this name already exists." };
     }
     
+    const email1Lower = email1.trim().toLowerCase();
+    
     const schoolData = {
       id: schoolId,
       displayName: schoolName.trim(),
-      schoolType: schoolType, // "Primary School" or "Secondary School"
-      emails: [email1.trim().toLowerCase(), email2.trim().toLowerCase()],
+      schoolType: schoolType,
+      emails: [email1Lower],
       admins: [
-        { email: email1.trim().toLowerCase(), createdAt: new Date().toISOString() },
-        { email: email2.trim().toLowerCase(), createdAt: new Date().toISOString() }
+        { email: email1Lower, createdAt: new Date().toISOString() }
       ],
+      pendingAdmin: null,
       students: [],
       payments: [],
       settings: {
@@ -82,6 +84,100 @@ export const createSchool = async (schoolName, email1, email2, schoolType) => {
     return { success: true, schoolId, schoolData };
   } catch (error) {
     console.error("Error creating school:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Invite a second admin to the school
+export const inviteSecondAdmin = async (schoolId, invitedEmail) => {
+  try {
+    const schoolRef = doc(db, "schools", schoolId);
+    const schoolSnap = await getDoc(schoolRef);
+    if (!schoolSnap.exists()) return { success: false, error: "School not found." };
+    
+    const school = schoolSnap.data();
+    const emailLower = invitedEmail.trim().toLowerCase();
+    
+    // Check max 2 admins
+    if ((school.admins || []).length >= 2) {
+      return { success: false, error: "This school already has 2 administrators." };
+    }
+    
+    // Check not already an admin
+    if ((school.emails || []).includes(emailLower)) {
+      return { success: false, error: "This email is already an administrator." };
+    }
+    
+    await updateDoc(schoolRef, {
+      pendingAdmin: { email: emailLower, invitedAt: new Date().toISOString() }
+    });
+    
+    return { success: true };
+  } catch (error) {
+    console.error("Error inviting admin:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Cancel a pending admin invite
+export const cancelAdminInvite = async (schoolId) => {
+  try {
+    const schoolRef = doc(db, "schools", schoolId);
+    await updateDoc(schoolRef, { pendingAdmin: null });
+    return { success: true };
+  } catch (error) {
+    console.error("Error cancelling invite:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Accept admin invite (called during sign-in when email matches pendingAdmin)
+export const acceptAdminInvite = async (schoolId, email) => {
+  try {
+    const schoolRef = doc(db, "schools", schoolId);
+    const schoolSnap = await getDoc(schoolRef);
+    if (!schoolSnap.exists()) return { success: false, error: "School not found." };
+    
+    const school = schoolSnap.data();
+    const emailLower = email.trim().toLowerCase();
+    
+    if (!school.pendingAdmin || school.pendingAdmin.email !== emailLower) {
+      return { success: false, error: "No pending invite for this email." };
+    }
+    
+    if ((school.admins || []).length >= 2) {
+      return { success: false, error: "School already has 2 administrators." };
+    }
+    
+    await updateDoc(schoolRef, {
+      emails: arrayUnion(emailLower),
+      admins: arrayUnion({ email: emailLower, createdAt: new Date().toISOString() }),
+      pendingAdmin: null
+    });
+    
+    return { success: true };
+  } catch (error) {
+    console.error("Error accepting invite:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Find school by pending invite email
+export const findSchoolByPendingInvite = async (email) => {
+  try {
+    const emailLower = email.trim().toLowerCase();
+    const schoolsRef = collection(db, "schools");
+    const allSchools = await getDocs(schoolsRef);
+    
+    for (const docSnap of allSchools.docs) {
+      const data = docSnap.data();
+      if (data.pendingAdmin && data.pendingAdmin.email === emailLower) {
+        return { success: true, schoolId: docSnap.id, data };
+      }
+    }
+    return { success: false };
+  } catch (error) {
+    console.error("Error finding school by invite:", error);
     return { success: false, error: error.message };
   }
 };
@@ -114,7 +210,7 @@ export const findSchoolByName = async (schoolName) => {
   }
 };
 
-// Check if email belongs to a school
+// Check if email belongs to a school (as admin or pending invite)
 export const checkEmailInSchool = async (schoolId, email) => {
   try {
     const result = await getSchool(schoolId);
@@ -124,8 +220,14 @@ export const checkEmailInSchool = async (schoolId, email) => {
     const emailLower = email.trim().toLowerCase();
     
     if (school.emails.includes(emailLower)) {
-      return { success: true, authorized: true };
+      return { success: true, authorized: true, isPending: false };
     }
+    
+    // Check if this email has a pending invite
+    if (school.pendingAdmin && school.pendingAdmin.email === emailLower) {
+      return { success: true, authorized: true, isPending: true };
+    }
+    
     return { success: true, authorized: false };
   } catch (error) {
     console.error("Error checking email:", error);

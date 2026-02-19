@@ -40,31 +40,24 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
   const [schoolType, setSchoolType] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [email1, setEmail1] = useState("");
-  const [email2, setEmail2] = useState("");
   const [password1, setPassword1] = useState("");
-  const [password2, setPassword2] = useState("");
   const [showPassword1, setShowPassword1] = useState(false);
-  const [showPassword2, setShowPassword2] = useState(false);
   const [err, setErr] = useState("");
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailSent1, setEmailSent1] = useState(false);
-  const [emailSent2, setEmailSent2] = useState(false);
   const [user1, setUser1] = useState(null);
-  const [user2, setUser2] = useState(null);
   const [aKey, setAKey] = useState(0);
 
   const stepLabels = {
     type: "School Type",
     name: "School Name",
-    email1: "Admin Email 1",
-    "verify-email1": "Verify Email 1",
-    email2: "Admin Email 2",
-    "verify-email2": "Verify Email 2"
+    email1: "Admin Email",
+    "verify-email1": "Verify Email"
   };
-  const stepOrder = ["type", "name", "email1", "verify-email1", "email2", "verify-email2"];
+  const stepOrder = ["type", "name", "email1", "verify-email1"];
   const progress = (stepOrder.indexOf(step) / stepOrder.length) * 100;
   const go = (s) => {
     setStep(s);
@@ -73,7 +66,6 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
 
   // Password strength indicator
   const passwordValidation1 = validatePasswordStrength(password1);
-  const passwordValidation2 = validatePasswordStrength(password2);
 
   const submitType = () => {
     if (!schoolType) return setErr("Please select a school type.");
@@ -132,39 +124,21 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
     }
   };
 
-  const submitEmail2 = async () => {
-    if (!email2.trim()) return setErr("Please enter the second email.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email2.trim())) return setErr("Please enter a valid email.");
-    if (email2.trim().toLowerCase() === email1.trim().toLowerCase()) return setErr("Emails must be different.");
-    
-    if (!passwordValidation2.isValid) {
-      return setErr("Password must contain: " + passwordValidation2.errors.join(", "));
-    }
-    
-    setErr("");
+  const completeSchoolSetup = async () => {
     setLoading(true);
-    try {
-      const result = await createUserWithEmailAndPassword(auth, email2.trim(), password2);
-      setUser2(result.user);
-      
-      // Automatically send verification email
-      const emailResult = await sendVerificationEmail(result.user);
+    setErr("");
+    
+    const result = await createSchool(schoolName, email1, null, schoolType);
+    
+    if (!result.success) {
       setLoading(false);
-      
-      if (emailResult.success) {
-        setEmailSent2(true);
-        setToast({ msg: "Verification email sent to " + email2.trim(), type: "info" });
-      }
-      
-      go("verify-email2");
-    } catch (e) {
-      setLoading(false);
-      if (e.code === 'auth/email-already-in-use') {
-        setErr("This email is already registered. Please use a different email.");
-      } else {
-        setErr(e.message || "Failed to create account.");
-      }
+      setErr(result.error || "Failed to create school.");
+      return;
     }
+    
+    setLoading(false);
+    setStep("done");
+    setTimeout(() => onDone(result.schoolId, email1.trim().toLowerCase()), 1800);
   };
 
   const handleSendVerificationEmail = async (user, emailAddress, setEmailSent) => {
@@ -180,35 +154,12 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
     }
   };
 
-  const completeSchoolSetup = async () => {
-    setLoading(true);
-    setErr("");
-    
-    const result = await createSchool(schoolName, email1, email2, schoolType);
-    
-    if (!result.success) {
-      setLoading(false);
-      setErr(result.error || "Failed to create school.");
-      return;
-    }
-    
-    setLoading(false);
-    setStep("done");
-    setTimeout(() => onDone(result.schoolId, email1.trim().toLowerCase()), 1800);
-  };
-
   const goBack = () => {
     setErr("");
-    if (step === "verify-email2") {
-      setUser2(null);
-      setEmailSent2(false);
-      go("email2");
-    } else if (step === "verify-email1") {
+    if (step === "verify-email1") {
       setUser1(null);
       setEmailSent1(false);
       go("email1");
-    } else if (step === "email2") {
-      go("verify-email1");
     } else if (step === "email1") {
       go("name");
     } else if (step === "name") {
@@ -431,7 +382,7 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
 
           {step === "email1" && (
             <div>
-              <InfoBox icon={Mail}>Register the first administrator email and create a strong password.</InfoBox>
+              <InfoBox icon={Mail}>Register your administrator email and create a strong password. You can invite a second admin later from Settings.</InfoBox>
               <Label>Administrator Email 1 *</Label>
               <Input type="email" placeholder="admin1@yourschool.com" value={email1} onChange={(e) => { setEmail1(e.target.value); setErr(""); }} />
               <Label style={{ marginTop: 12 }}>Password *</Label>
@@ -481,64 +432,12 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
             </div>
           )}
 
-          {step === "email2" && (
-            <div>
-              <InfoBox icon={Mail}>Register the second administrator email. Only these 2 emails can access this school.</InfoBox>
-              <Label>Administrator Email 2 *</Label>
-              <Input type="email" placeholder="admin2@yourschool.com" value={email2} onChange={(e) => { setEmail2(e.target.value); setErr(""); }} />
-              <Label style={{ marginTop: 12 }}>Password *</Label>
-              <div style={{ position: "relative" }}>
-                <Input 
-                  type={showPassword2 ? "text" : "password"} 
-                  placeholder="Create a strong password" 
-                  value={password2} 
-                  onChange={(e) => { setPassword2(e.target.value); setErr(""); }} 
-                  onKeyDown={(e) => e.key === "Enter" && submitEmail2()} 
-                  style={{ paddingRight: 40 }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword2(!showPassword2)}
-                  style={{
-                    position: "absolute",
-                    right: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    color: "var(--s400)"
-                  }}
-                >
-                  {showPassword2 ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              {password2 && (
-                <>
-                  <PasswordStrengthBar validation={passwordValidation2} />
-                  <PasswordRequirements password={password2} />
-                </>
-              )}
-              <Button variant="primary" style={{ width: "100%", justifyContent: "center", padding: "12px 0", fontSize: 14.5, marginTop: 20 }} onClick={submitEmail2} disabled={loading}>
-                {loading ? (
-                  <>
-                    <Loader2 size={17} className="spin" /> Creating…
-                  </>
-                ) : (
-                  <>
-                    Continue <ChevronRight size={16} />
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-
           {step === "verify-email1" && (
             <div>
               <div style={{ background: "#fff3cd", border: "1px solid #ffeaa7", borderRadius: 12, padding: 12, marginBottom: 20, display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <AlertCircle size={20} style={{ color: "#f59e0b", flexShrink: 0, marginTop: 2 }} />
                 <div style={{ fontSize: 13.5, color: "#92400e", lineHeight: 1.5 }}>
-                  <strong>Verify your first email</strong>
+                  <strong>Verify your email</strong>
                   <div style={{ marginTop: 6 }}>
                     {emailSent1 
                       ? <>We sent a verification link to <strong>{email1.trim()}</strong>. Click the link in your email to verify this address.</>
@@ -581,72 +480,6 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
                 const isVerified = await checkEmailVerification(user1);
                 setVerifying(false);
                 if (isVerified) {
-                  go("email2");
-                } else {
-                  setErr("Email not verified yet. Please check your inbox and click the verification link.");
-                }
-              }} disabled={verifying}>
-                {verifying ? (
-                  <>
-                    <Loader2 size={17} className="spin" /> Checking…
-                  </>
-                ) : (
-                  <>
-                    I've Verified My Email <CheckCircle size={16} />
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-
-          {step === "verify-email2" && (
-            <div>
-              <div style={{ background: "#fff3cd", border: "1px solid #ffeaa7", borderRadius: 12, padding: 12, marginBottom: 20, display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <AlertCircle size={20} style={{ color: "#f59e0b", flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: 13.5, color: "#92400e", lineHeight: 1.5 }}>
-                  <strong>Verify your second email</strong>
-                  <div style={{ marginTop: 6 }}>
-                    {emailSent2 
-                      ? <>We sent a verification link to <strong>{email2.trim()}</strong>. Click the link in your email to verify this address.</>
-                      : <>Click the button below to send a verification email to <strong>{email2.trim()}</strong>.</>
-                    }
-                  </div>
-                </div>
-              </div>
-              
-              {emailSent2 && (
-                <>
-                  <Label>Waiting for verification...</Label>
-                  <div style={{ marginBottom: 20, padding: 16, background: "var(--s50)", borderRadius: 12, textAlign: "center" }}>
-                    <Loader2 size={28} className="spin" style={{ color: "var(--g600)", margin: "0 auto 8px" }} />
-                    <p style={{ fontSize: 13, color: "var(--s600)", marginBottom: 4 }}>Checking for verification...</p>
-                    <p style={{ fontSize: 12, color: "var(--s400)" }}>This page will update once you verify your email.</p>
-                  </div>
-                </>
-              )}
-              
-              <Button 
-                variant={emailSent2 ? "ghost" : "secondary"}
-                style={{ 
-                  fontSize: 12.5, 
-                  padding: emailSent2 ? "8px 0" : "10px 16px", 
-                  color: emailSent2 ? "var(--a500)" : "var(--s700)", 
-                  width: "100%", 
-                  marginBottom: 12,
-                  justifyContent: "center"
-                }} 
-                onClick={() => handleSendVerificationEmail(user2, email2.trim(), setEmailSent2)} 
-                disabled={sendingEmail}
-              >
-                {sendingEmail ? <Loader2 size={14} className="spin" style={{ marginRight: 6 }} /> : <Mail size={14} style={{ marginRight: 6 }} />}
-                {emailSent2 ? "Send Verification Email" : "Send Verification Email"}
-              </Button>
-              
-              <Button variant="primary" style={{ width: "100%", justifyContent: "center", padding: "12px 0", fontSize: 14.5 }} onClick={async () => {
-                setVerifying(true);
-                const isVerified = await checkEmailVerification(user2);
-                setVerifying(false);
-                if (isVerified) {
                   completeSchoolSetup();
                 } else {
                   setErr("Email not verified yet. Please check your inbox and click the verification link.");
@@ -658,12 +491,13 @@ export default function CreateSchoolFlow({ onDone, onBack }) {
                   </>
                 ) : (
                   <>
-                    Create School <CheckCircle size={16} />
+                    I've Verified My Email <CheckCircle size={16} />
                   </>
                 )}
               </Button>
             </div>
           )}
+
         </div>
       </div>
     </AuthShell>

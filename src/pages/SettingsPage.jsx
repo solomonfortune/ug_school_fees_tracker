@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, Users, Trash2, AlertTriangle, Shield, User, Save, X, Loader2 } from "lucide-react";
+import { Building2, Users, Trash2, AlertTriangle, Shield, User, Save, X, Loader2, UserPlus, Mail, Clock, XCircle } from "lucide-react";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import Label from "../components/ui/Label";
@@ -9,7 +9,7 @@ import ErrorBox from "../components/ui/ErrorBox";
 import InfoBox from "../components/ui/InfoBox";
 import Avatar from "../components/ui/Avatar";
 import Select from "../components/ui/Select";
-import { updateSchoolSettings } from "../utils/firebase";
+import { updateSchoolSettings, inviteSecondAdmin, cancelAdminInvite } from "../utils/firebase";
 
 const CURRENCIES = ["UGX", "KES", "TZS", "GHS", "NGN", "ZMW", "USD", "EUR"];
 
@@ -33,6 +33,8 @@ export default function SettingsPage({ school, schoolKey, refresh, onDeleteSchoo
 });
 
   const [formErr, setFormErr] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   const handleFormChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -242,7 +244,7 @@ export default function SettingsPage({ school, schoolKey, refresh, onDeleteSchoo
           <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 20, color: "var(--s800)" }}>Admin Accounts</h3>
 
           <InfoBox icon={Shield}>
-            Email addresses associated with this school cannot be changed. Each admin account is tied to a unique email for security purposes.
+            Up to 2 administrators can access this school. You can invite a second admin below — they'll gain access when they sign in.
           </InfoBox>
 
           {admins.length > 0 ? (
@@ -275,6 +277,88 @@ export default function SettingsPage({ school, schoolKey, refresh, onDeleteSchoo
             <p style={{ fontSize: 13, color: "var(--s500)", textAlign: "center", padding: "30px" }}>
               No admin accounts registered yet.
             </p>
+          )}
+
+          {/* Pending Invite */}
+          {school.pendingAdmin && (
+            <div style={{ marginTop: 16, padding: "14px 16px", background: "var(--a50)", borderRadius: 12, border: "1px solid var(--a100)", display: "flex", alignItems: "center", gap: 14 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: "#fff", border: "1px solid var(--a100)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <Clock size={20} color="var(--a500)" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: 13, fontWeight: 600, color: "var(--s800)" }}>{school.pendingAdmin.email}</p>
+                <p style={{ fontSize: 12, color: "var(--a500)", marginTop: 2, fontWeight: 500 }}>
+                  Pending — invited {new Date(school.pendingAdmin.invitedAt).toLocaleDateString()}
+                </p>
+              </div>
+              <Button variant="ghost" style={{ color: "var(--r500)", padding: "6px 10px", fontSize: 12 }} onClick={async () => {
+                setLoading(true);
+                const result = await cancelAdminInvite(schoolKey);
+                setLoading(false);
+                if (result.success) {
+                  setToast({ msg: "Invite cancelled.", type: "success" });
+                  refresh();
+                } else {
+                  setToast({ msg: result.error || "Failed to cancel invite.", type: "error" });
+                }
+              }} disabled={loading}>
+                <XCircle size={14} /> Cancel
+              </Button>
+            </div>
+          )}
+
+          {/* Invite Second Admin */}
+          {admins.length < 2 && !school.pendingAdmin && (
+            <div style={{ marginTop: 20, padding: "18px 16px", background: "var(--g50)", borderRadius: 12, border: "1px solid var(--g100)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                <UserPlus size={18} color="var(--g700)" />
+                <p style={{ fontSize: 14, fontWeight: 600, color: "var(--g800)" }}>Invite Second Administrator</p>
+              </div>
+              <p style={{ fontSize: 12.5, color: "var(--s500)", lineHeight: 1.6, marginBottom: 14 }}>
+                Enter the email of the person you want to invite. They will need to create an account and sign in to your school to complete the invitation.
+              </p>
+              <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
+                <div style={{ flex: 1 }}>
+                  <Label style={{ marginTop: 0 }}>Email Address</Label>
+                  <Input
+                    type="email"
+                    placeholder="admin2@yourschool.com"
+                    value={inviteEmail}
+                    onChange={(e) => { setInviteEmail(e.target.value); setFormErr(""); }}
+                    disabled={inviteLoading}
+                  />
+                </div>
+                <Button variant="primary" style={{ flexShrink: 0, marginBottom: 0 }} onClick={async () => {
+                  if (!inviteEmail.trim()) return setFormErr("Please enter an email.");
+                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())) return setFormErr("Please enter a valid email.");
+                  
+                  const existingEmails = admins.map(a => a.email?.toLowerCase());
+                  if (existingEmails.includes(inviteEmail.trim().toLowerCase())) return setFormErr("This email is already an administrator.");
+                  
+                  setInviteLoading(true);
+                  setFormErr("");
+                  const result = await inviteSecondAdmin(schoolKey, inviteEmail.trim());
+                  setInviteLoading(false);
+                  
+                  if (result.success) {
+                    setToast({ msg: "Invite sent! The second admin can now sign in to join this school.", type: "success" });
+                    setInviteEmail("");
+                    refresh();
+                  } else {
+                    setFormErr(result.error || "Failed to send invite.");
+                  }
+                }} disabled={inviteLoading}>
+                  {inviteLoading ? <Loader2 size={15} className="spin" /> : <><Mail size={15} /> Invite</>}
+                </Button>
+              </div>
+              {formErr && tab === "admins" && <ErrorBox>{formErr}</ErrorBox>}
+            </div>
+          )}
+
+          {admins.length >= 2 && (
+            <div style={{ marginTop: 16, padding: "12px 14px", background: "var(--s50)", borderRadius: 10, textAlign: "center" }}>
+              <p style={{ fontSize: 12.5, color: "var(--s400)" }}>Maximum of 2 administrators reached.</p>
+            </div>
           )}
         </div>
       )}

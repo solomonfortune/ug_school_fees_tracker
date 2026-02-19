@@ -7,7 +7,7 @@ import ErrorBox from "../ui/ErrorBox";
 import InfoBox from "../ui/InfoBox";
 import Toast from "../ui/Toast";
 import AuthShell from "./AuthShell";
-import { auth, signInWithEmailAndPassword, findSchoolByName, checkEmailInSchool, resetPassword } from "../../utils/firebase";
+import { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, findSchoolByName, checkEmailInSchool, resetPassword, acceptAdminInvite } from "../../utils/firebase";
 import { checkEmailVerification, sendVerificationEmail } from "../../utils/otp";
 
 const CARD_STYLE = {
@@ -51,6 +51,8 @@ export default function SignInFlow({ onDone, onBack }) {
   const [emailSent, setEmailSent] = useState(false);
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
+  const [isPendingAdmin, setIsPendingAdmin] = useState(false);
+  const [isPendingNewAccount, setIsPendingNewAccount] = useState(false);
   const [aKey, setAKey] = useState(0);
 
   const go = (s) => {
@@ -95,6 +97,10 @@ export default function SignInFlow({ onDone, onBack }) {
       return setErr("This email is not registered for this school.");
     }
     
+    if (result.isPending) {
+      setIsPendingAdmin(true);
+    }
+    
     go("password");
   };
 
@@ -110,6 +116,14 @@ export default function SignInFlow({ onDone, onBack }) {
       // Always require email verification for security
       const isVerified = await checkEmailVerification(result.user);
       if (isVerified) {
+        // If this is a pending admin, accept the invite before proceeding
+        if (isPendingAdmin) {
+          const acceptResult = await acceptAdminInvite(schoolId, email.trim());
+          if (!acceptResult.success) {
+            setErr(acceptResult.error || "Failed to accept admin invite.");
+            return;
+          }
+        }
         onDone(schoolId, email.trim().toLowerCase());
       } else {
         // Send verification email automatically
@@ -122,14 +136,55 @@ export default function SignInFlow({ onDone, onBack }) {
       }
     } catch (e) {
       setLoading(false);
-      if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
-        setErr("Incorrect password. Please try again.");
-      } else if (e.code === 'auth/user-not-found') {
-        setErr("No account found with this email.");
+      if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found') {
+        if (isPendingAdmin) {
+          // Auto-switch to account creation mode
+          setIsPendingNewAccount(true);
+          setPassword("");
+          setErr("");
+          setToast({ msg: "No existing account found. Please create a password for your new account.", type: "info" });
+        } else {
+          if (e.code === 'auth/user-not-found') {
+            setErr("No account found with this email.");
+          } else {
+            setErr("Incorrect password. Please try again.");
+          }
+        }
       } else if (e.code === 'auth/too-many-requests') {
         setErr("Too many failed attempts. Please try again later.");
       } else {
         setErr(e.message || "Failed to sign in.");
+      }
+    }
+  };
+
+  // Create a new Firebase account for a pending admin invite
+  const handleCreatePendingAccount = async () => {
+    if (!password.trim() || password.length < 6) return setErr("Password must be at least 6 characters.");
+    setErr("");
+    setLoading(true);
+    try {
+      const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      setUser(result.user);
+      
+      // Send verification email
+      const emailResult = await sendVerificationEmail(result.user);
+      setLoading(false);
+      
+      if (emailResult.success) {
+        setEmailSent(true);
+        setToast({ msg: "Account created! Please verify your email to continue.", type: "info" });
+      }
+      go("email-verify");
+    } catch (e) {
+      setLoading(false);
+      if (e.code === 'auth/email-already-in-use') {
+        setErr("This email already has an account. Switch to 'Sign in instead' and enter your existing password.");
+        setIsPendingNewAccount(false);
+      } else if (e.code === 'auth/weak-password') {
+        setErr("Password is too weak. Please use at least 6 characters.");
+      } else {
+        setErr(e.message || "Failed to create account.");
       }
     }
   };
@@ -234,17 +289,27 @@ export default function SignInFlow({ onDone, onBack }) {
 
           {step === "password" && !forgotPasswordMode && (
             <div>
-              <InfoBox icon={KeySquare}>
-                Enter your password for <strong>{email.trim()}</strong>.
-              </InfoBox>
-              <Label>Password *</Label>
+              {isPendingAdmin && !isPendingNewAccount ? (
+                <InfoBox icon={KeySquare}>
+                  You've been invited as an admin for this school. Enter your password to sign in, or create a new account if this is your first time.
+                </InfoBox>
+              ) : isPendingNewAccount ? (
+                <InfoBox icon={KeySquare}>
+                  Create a password for your new account (<strong>{email.trim()}</strong>). This will register you as the second administrator.
+                </InfoBox>
+              ) : (
+                <InfoBox icon={KeySquare}>
+                  Enter your password for <strong>{email.trim()}</strong>.
+                </InfoBox>
+              )}
+              <Label>{isPendingNewAccount ? "Create Password *" : "Password *"}</Label>
               <div style={{ position: "relative" }}>
                 <Input 
                   type={showPassword ? "text" : "password"} 
-                  placeholder="Enter your password" 
+                  placeholder={isPendingNewAccount ? "Create a strong password" : "Enter your password"} 
                   value={password} 
                   onChange={(e) => { setPassword(e.target.value); setErr(""); }} 
-                  onKeyDown={(e) => e.key === "Enter" && submitPassword()} 
+                  onKeyDown={(e) => e.key === "Enter" && (isPendingNewAccount ? handleCreatePendingAccount() : submitPassword())} 
                   style={{ paddingRight: 40 }}
                 />
                 <button
@@ -265,32 +330,76 @@ export default function SignInFlow({ onDone, onBack }) {
                 </button>
               </div>
               
-              {/* Forgot Password Link */}
-              <button
-                type="button"
-                onClick={() => setForgotPasswordMode(true)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "var(--g600)",
-                  fontSize: 12.5,
-                  fontWeight: 500,
-                  cursor: "pointer",
-                  marginTop: 10,
-                  textDecoration: "underline"
-                }}
-              >
-                Forgot your password?
-              </button>
+              {!isPendingNewAccount && (
+                <>
+                  {/* Forgot Password Link */}
+                  <button
+                    type="button"
+                    onClick={() => setForgotPasswordMode(true)}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "var(--g600)",
+                      fontSize: 12.5,
+                      fontWeight: 500,
+                      cursor: "pointer",
+                      marginTop: 10,
+                      textDecoration: "underline"
+                    }}
+                  >
+                    Forgot your password?
+                  </button>
+                  
+                  {isPendingAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => { setIsPendingNewAccount(true); setPassword(""); setErr(""); }}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "var(--g600)",
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        cursor: "pointer",
+                        marginTop: 6,
+                        marginLeft: 0,
+                        textDecoration: "underline",
+                        display: "block"
+                      }}
+                    >
+                      First time? Create a new account
+                    </button>
+                  )}
+                </>
+              )}
+
+              {isPendingNewAccount && (
+                <button
+                  type="button"
+                  onClick={() => { setIsPendingNewAccount(false); setPassword(""); setErr(""); }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "var(--g600)",
+                    fontSize: 12.5,
+                    fontWeight: 500,
+                    cursor: "pointer",
+                    marginTop: 10,
+                    textDecoration: "underline"
+                  }}
+                >
+                  Already have an account? Sign in instead
+                </button>
+              )}
               
-              <Button variant="primary" style={{ width: "100%", justifyContent: "center", padding: "12px 0", fontSize: 14.5, marginTop: 16 }} onClick={submitPassword} disabled={loading}>
+              <Button variant="primary" style={{ width: "100%", justifyContent: "center", padding: "12px 0", fontSize: 14.5, marginTop: 16 }} onClick={isPendingNewAccount ? handleCreatePendingAccount : submitPassword} disabled={loading}>
                 {loading ? (
                   <>
-                    <Loader2 size={17} className="spin" /> Signing in…
+                    <Loader2 size={17} className="spin" /> {isPendingNewAccount ? "Creating Account…" : "Signing in…"}
                   </>
                 ) : (
                   <>
-                    Sign In <CheckCircle size={16} />
+                    {isPendingNewAccount ? "Create Account & Join School" : "Sign In"} <CheckCircle size={16} />
                   </>
                 )}
               </Button>
@@ -418,6 +527,14 @@ export default function SignInFlow({ onDone, onBack }) {
                 const isVerified = await checkEmailVerification(user);
                 setVerifying(false);
                 if (isVerified) {
+                  // If this is a pending admin, accept the invite
+                  if (isPendingAdmin) {
+                    const acceptResult = await acceptAdminInvite(schoolId, email.trim());
+                    if (!acceptResult.success) {
+                      setErr(acceptResult.error || "Failed to accept admin invite. Please try again.");
+                      return;
+                    }
+                  }
                   onDone(schoolId, email.trim().toLowerCase());
                 } else {
                   setErr("Email not verified yet. Please check your inbox and click the verification link.");
