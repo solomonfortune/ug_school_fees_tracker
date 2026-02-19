@@ -1361,3 +1361,32 @@ select option:hover {
 .autocomplete-dropdown::-webkit-scrollbar-thumb:hover {
   background: var(--s400);
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   PRIVACY POLICY SCROLL AREA
+═══════════════════════════════════════════════════════════ */
+
+.pp-scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pp-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.pp-scroll-area::-webkit-scrollbar-thumb {
+  background: var(--s200);
+  border-radius: 10px;
+}
+
+.pp-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: var(--s300);
+}
+
+/* Firefox */
+.pp-scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--s200) transparent;
+}

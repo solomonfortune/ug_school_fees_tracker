@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ChevronRight, BarChart3, CreditCard, FileText, Shield, Users, Clock, CheckCircle, X, ArrowUp } from "lucide-react";
+import { ChevronRight, BarChart3, CreditCard, FileText, Shield, Users, Clock, CheckCircle, X, ArrowUp, Mail, Phone } from "lucide-react";
 import globalStyles from "../styles/globals.css?raw";
 
 /* ── Scroll-reveal hook ── */
@@ -285,76 +285,207 @@ export default function WelcomePage({ onGetStarted }) {
 
       {/* ═══ PRIVACY POLICY MODAL ═══ */}
       {privacyOpen && (
-        <div className="lp-modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => setPrivacyOpen(false)}>
-          <div className="lp-modal-card" style={{ background: "#fff", borderRadius: 20, padding: "36px 32px", maxWidth: 640, width: "100%", maxHeight: "85vh", overflowY: "auto", position: "relative", textAlign: "left" }} onClick={e => e.stopPropagation()}>
-            <button onClick={() => setPrivacyOpen(false)} style={{ position: "sticky", top: 0, float: "right", background: "var(--s50)", border: "none", borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 2 }}><X size={16} /></button>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, overflow: "hidden" }}>
-                <img src="/logo.png" alt="Logo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div className="lp-modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(10,15,20,.6)", backdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => setPrivacyOpen(false)}>
+          <div className="lp-modal-card" style={{ background: "#fff", borderRadius: 24, maxWidth: 640, width: "100%", maxHeight: "88vh", position: "relative", textAlign: "left", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 25px 60px rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.04)" }} onClick={e => e.stopPropagation()}>
+            
+            {/* Fixed Header */}
+            <div style={{ padding: "24px 30px 20px", borderBottom: "1px solid var(--s100)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 12, background: "linear-gradient(135deg, var(--g600), var(--g700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(22,163,74,.25)" }}>
+                  <Shield size={22} color="#fff" />
+                </div>
+                <div>
+                  <p style={{ fontSize: 18, fontWeight: 800, color: "var(--s900)", letterSpacing: -0.3 }}>Privacy Policy</p>
+                  <p style={{ fontSize: 11.5, color: "var(--s400)", marginTop: 2 }}>Last updated: February 2026</p>
+                </div>
               </div>
-              <div>
-                <p style={{ fontSize: 18, fontWeight: 800, color: "var(--s900)" }}>Privacy Policy</p>
-                <p style={{ fontSize: 12, color: "var(--s400)" }}>Last updated: February 2026</p>
-              </div>
+              <button onClick={() => setPrivacyOpen(false)} style={{ background: "var(--s50)", border: "1px solid var(--s100)", borderRadius: 10, width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "all .2s", flexShrink: 0 }} onMouseEnter={e => { e.currentTarget.style.background = "var(--s100)"; }} onMouseLeave={e => { e.currentTarget.style.background = "var(--s50)"; }}>
+                <X size={16} color="var(--s500)" />
+              </button>
             </div>
 
-            <div style={{ fontSize: 13.5, color: "var(--s600)", lineHeight: 1.8 }}>
-              <p style={{ marginBottom: 16 }}>
+            {/* Scrollable Content */}
+            <div className="pp-scroll-area" style={{ flex: 1, overflowY: "auto", padding: "24px 30px 28px", fontSize: 13.5, color: "var(--s600)", lineHeight: 1.85 }}>
+              
+              {/* Intro card */}
+              <div style={{ background: "linear-gradient(135deg, var(--g50), #f0fdf8)", border: "1px solid var(--g100)", borderRadius: 14, padding: "16px 18px", marginBottom: 24, fontSize: 13.5, color: "var(--s700)", lineHeight: 1.8 }}>
                 Geowise Media ("we", "us", "our") operates the myFeesTracker platform. This Privacy Policy explains how we collect, use, store, and protect your information when you use our school fees management service.
-              </p>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>1. Information We Collect</p>
-              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>School Information:</strong> School name, school type (primary or secondary), and class/term structure configured during registration.</p>
-              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>Administrator Information:</strong> Two administrator email addresses and encrypted passwords registered per school account. These are the only individuals who can access your school's data.</p>
-              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>Student Records:</strong> Student names, classes, academic years, terms, and fee obligations as entered by your school's administrators.</p>
-              <p style={{ marginBottom: 8 }}><strong style={{ color: "var(--s800)" }}>Payment Records:</strong> Payment amounts, payment methods (Mobile Money, Cash, Bank Transfer, Cheque), receipt numbers, dates, and associated student information.</p>
-              <p style={{ marginBottom: 16 }}><strong style={{ color: "var(--s800)" }}>Usage Data:</strong> We may collect basic usage data such as login times and feature usage to improve our service.</p>
+              {/* Section 1 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>1</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Information We Collect</p>
+                </div>
+                <div style={{ paddingLeft: 38, display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ padding: "10px 14px", background: "var(--s50)", borderRadius: 10, borderLeft: "3px solid var(--g400)" }}>
+                    <strong style={{ color: "var(--s800)", fontSize: 12.5 }}>School Information</strong>
+                    <p style={{ marginTop: 3, fontSize: 12.5 }}>School name, school type (primary or secondary), and class/term structure configured during registration.</p>
+                  </div>
+                  <div style={{ padding: "10px 14px", background: "var(--s50)", borderRadius: 10, borderLeft: "3px solid var(--g400)" }}>
+                    <strong style={{ color: "var(--s800)", fontSize: 12.5 }}>Administrator Information</strong>
+                    <p style={{ marginTop: 3, fontSize: 12.5 }}>Up to two administrator email addresses and encrypted passwords registered per school account. These are the only individuals who can access your school's data.</p>
+                  </div>
+                  <div style={{ padding: "10px 14px", background: "var(--s50)", borderRadius: 10, borderLeft: "3px solid var(--g400)" }}>
+                    <strong style={{ color: "var(--s800)", fontSize: 12.5 }}>Student Records</strong>
+                    <p style={{ marginTop: 3, fontSize: 12.5 }}>Student names, classes, academic years, terms, and fee obligations as entered by your school's administrators.</p>
+                  </div>
+                  <div style={{ padding: "10px 14px", background: "var(--s50)", borderRadius: 10, borderLeft: "3px solid var(--g400)" }}>
+                    <strong style={{ color: "var(--s800)", fontSize: 12.5 }}>Payment Records</strong>
+                    <p style={{ marginTop: 3, fontSize: 12.5 }}>Payment amounts, payment methods (Mobile Money, Cash, Bank Transfer, Cheque), receipt numbers, dates, and associated student information.</p>
+                  </div>
+                  <div style={{ padding: "10px 14px", background: "var(--s50)", borderRadius: 10, borderLeft: "3px solid var(--g400)" }}>
+                    <strong style={{ color: "var(--s800)", fontSize: 12.5 }}>Usage Data</strong>
+                    <p style={{ marginTop: 3, fontSize: 12.5 }}>We may collect basic usage data such as login times and feature usage to improve our service.</p>
+                  </div>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>2. How We Use Your Information</p>
-              <p style={{ marginBottom: 8 }}>We use the information collected to:</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Provide and maintain the myFeesTracker service</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Enable fee tracking, payment recording, and report generation</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Send email verification codes (OTP) for account security</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Generate PDF receipts and financial reports</p>
-              <p style={{ marginBottom: 16, paddingLeft: 16 }}>• Improve and develop new features for the platform</p>
+              {/* Section 2 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>2</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>How We Use Your Information</p>
+                </div>
+                <div style={{ paddingLeft: 38 }}>
+                  <p style={{ marginBottom: 10 }}>We use the information collected to:</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {["Provide and maintain the myFeesTracker service", "Enable fee tracking, payment recording, and report generation", "Send email verification codes for account security", "Generate PDF receipts and financial reports", "Improve and develop new features for the platform"].map((item, i) => (
+                      <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--g500)", flexShrink: 0, marginTop: 7 }} />
+                        <span style={{ fontSize: 13 }}>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>3. Data Storage & Security</p>
-              <p style={{ marginBottom: 8 }}>Your data is stored securely on Google Firebase infrastructure, which provides enterprise-grade security including encryption at rest and in transit.</p>
-              <p style={{ marginBottom: 8 }}>Access to each school's data is strictly limited to the two registered administrator email addresses. No other users can view, edit, or access your school's records.</p>
-              <p style={{ marginBottom: 16 }}>Passwords are securely hashed by Firebase Authentication and are never stored in plain text. We do not have access to your passwords.</p>
+              {/* Section 3 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>3</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Data Storage & Security</p>
+                </div>
+                <div style={{ paddingLeft: 38, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <p>Your data is stored securely on Google Firebase infrastructure, which provides enterprise-grade security including encryption at rest and in transit.</p>
+                  <p>Access to each school's data is strictly limited to the registered administrator email addresses. No other users can view, edit, or access your school's records.</p>
+                  <p>Passwords are securely hashed by Firebase Authentication and are never stored in plain text. We do not have access to your passwords.</p>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>4. Data Sharing</p>
-              <p style={{ marginBottom: 8 }}>We do <strong style={{ color: "var(--s900)" }}>not</strong> sell, trade, rent, or share your personal information or school data with any third parties.</p>
-              <p style={{ marginBottom: 16 }}>We may disclose information only if required by law or to protect the rights, property, or safety of Geowise Media, our users, or others.</p>
+              {/* Section 4 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>4</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Data Sharing</p>
+                </div>
+                <div style={{ paddingLeft: 38 }}>
+                  <div style={{ background: "var(--g50)", border: "1px solid var(--g100)", borderRadius: 10, padding: "12px 14px", marginBottom: 8 }}>
+                    <p>We do <strong style={{ color: "var(--g800)" }}>not</strong> sell, trade, rent, or share your personal information or school data with any third parties.</p>
+                  </div>
+                  <p>We may disclose information only if required by law or to protect the rights, property, or safety of Geowise Media, our users, or others.</p>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>5. Data Retention</p>
-              <p style={{ marginBottom: 8 }}>Your school's data is retained for as long as your account is active. If you wish to delete your school account and all associated data, you may do so through the Settings page within the application.</p>
-              <p style={{ marginBottom: 16 }}>Upon account deletion, all school data including student records, payment history, and administrator information is permanently removed from our servers.</p>
+              {/* Section 5 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>5</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Data Retention</p>
+                </div>
+                <div style={{ paddingLeft: 38, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <p>Your school's data is retained for as long as your account is active. If you wish to delete your school account and all associated data, you may do so through the Settings page within the application.</p>
+                  <p>Upon account deletion, all school data including student records, payment history, and administrator information is permanently removed from our servers.</p>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>6. Your Rights</p>
-              <p style={{ marginBottom: 8 }}>As a school administrator, you have the right to:</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Access all data stored about your school at any time through the dashboard</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Edit or correct any student or payment records</p>
-              <p style={{ marginBottom: 4, paddingLeft: 16 }}>• Export your data as PDF reports</p>
-              <p style={{ marginBottom: 16, paddingLeft: 16 }}>• Delete your school account and all associated data</p>
+              {/* Section 6 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>6</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Your Rights</p>
+                </div>
+                <div style={{ paddingLeft: 38 }}>
+                  <p style={{ marginBottom: 10 }}>As a school administrator, you have the right to:</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {["Access all data stored about your school at any time through the dashboard", "Edit or correct any student or payment records", "Export your data as PDF reports", "Delete your school account and all associated data"].map((item, i) => (
+                      <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--g500)", flexShrink: 0, marginTop: 7 }} />
+                        <span style={{ fontSize: 13 }}>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>7. Children's Privacy</p>
-              <p style={{ marginBottom: 16 }}>myFeesTracker is designed for use by school administrators, not students. While the platform stores student names and fee information as entered by administrators, it does not directly collect information from children or allow student access.</p>
+              {/* Section 7 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>7</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Children's Privacy</p>
+                </div>
+                <div style={{ paddingLeft: 38 }}>
+                  <p>myFeesTracker is designed for use by school administrators, not students. While the platform stores student names and fee information as entered by administrators, it does not directly collect information from children or allow student access.</p>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>8. Changes to This Policy</p>
-              <p style={{ marginBottom: 16 }}>We may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated revision date. Continued use of the platform after changes constitutes acceptance of the updated policy.</p>
+              {/* Section 8 */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>8</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Changes to This Policy</p>
+                </div>
+                <div style={{ paddingLeft: 38 }}>
+                  <p>We may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated revision date. Continued use of the platform after changes constitutes acceptance of the updated policy.</p>
+                </div>
+              </div>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)", marginBottom: 8, marginTop: 24 }}>9. Contact Us</p>
-              <p style={{ marginBottom: 8 }}>If you have any questions or concerns about this Privacy Policy or how your data is handled, please contact us:</p>
-              <div style={{ background: "var(--s50)", borderRadius: 12, padding: "16px 20px", marginTop: 10 }}>
-                <p style={{ marginBottom: 6 }}><strong style={{ color: "var(--s800)" }}>Geowise Media</strong></p>
-                <p style={{ marginBottom: 4 }}>Email: <a href="mailto:info@geowisemedia.com" style={{ color: "var(--g600)", textDecoration: "underline" }}>info@geowisemedia.com</a></p>
-                <p>Phone: <a href="tel:+256200909909" style={{ color: "var(--g600)", textDecoration: "underline" }}>+256 200 909 909</a></p>
+              {/* Section 9 - Contact */}
+              <div style={{ marginBottom: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--b50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "var(--b500)" }}>9</span>
+                  </div>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--s900)" }}>Contact Us</p>
+                </div>
+                <div style={{ paddingLeft: 38 }}>
+                  <p style={{ marginBottom: 12 }}>If you have any questions or concerns about this Privacy Policy or how your data is handled, please contact us:</p>
+                  <div style={{ background: "linear-gradient(135deg, var(--s50), #fff)", border: "1px solid var(--s200)", borderRadius: 14, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 8 }}>
+                    <p style={{ fontWeight: 700, color: "var(--s900)", fontSize: 14 }}>Geowise Media</p>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <Mail size={14} color="var(--g600)" />
+                      <a href="mailto:info@geowisemedia.com" style={{ color: "var(--g600)", textDecoration: "none", fontSize: 13, fontWeight: 500 }}>info@geowisemedia.com</a>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <Phone size={14} color="var(--g600)" />
+                      <a href="tel:+256200909909" style={{ color: "var(--g600)", textDecoration: "none", fontSize: 13, fontWeight: 500 }}>+256 200 909 909</a>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <button onClick={() => setPrivacyOpen(false)} className="lp-btn-hero" style={{ marginTop: 28, background: "var(--g600)", color: "#fff", border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "12px 32px", borderRadius: 10, fontFamily: "var(--font)", boxShadow: "0 2px 8px rgba(22,163,74,.3)", display: "block", width: "100%" }}>I Understand</button>
+            {/* Fixed Footer */}
+            <div style={{ padding: "16px 30px 20px", borderTop: "1px solid var(--s100)", flexShrink: 0 }}>
+              <button onClick={() => setPrivacyOpen(false)} style={{ width: "100%", background: "linear-gradient(135deg, var(--g600), var(--g700))", color: "#fff", border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "13px 32px", borderRadius: 12, fontFamily: "var(--font)", boxShadow: "0 4px 14px rgba(22,163,74,.3)", transition: "all .2s" }} onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(22,163,74,.4)"; }} onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 14px rgba(22,163,74,.3)"; }}>I Understand</button>
+            </div>
           </div>
         </div>
       )}
